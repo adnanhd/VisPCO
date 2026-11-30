@@ -15,7 +15,7 @@ OUT=$RES/train/
 mkdir -p "$OUT"
 nvidia-smi -L
 "${RUN[@]}" torchrun --nproc_per_node=2 main.py --model_name qwen2.5vl-3b --model_path "$MODEL" \
-    --trdata_path "$TRAINJSON" --valdata_path "$EVALJSON" --kernel_type linear --batch_size 2 --num_workers 12 \
+    --trdata_path "$TRAINJSON" --valdata_path "$EVALJSON" --batch_size 2 --num_workers 12 \
     --pin_memory --seed 42 --opt adamw --lr 1e-4 --min_lr 1e-6 --weight_decay 0.0001 --warmup_steps 0.001 \
     --epochs 1000 --device cuda --precision bf16 --eval 1 --update_freq 4 --w 1 --sigma 100 --alpha 5 \
     --epsilon 0.01 --beta 0.5 --log_dir "$OUT" --save_ckpt_path "$OUT"
