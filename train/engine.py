@@ -126,23 +126,22 @@ def train_one_epoch(
         # )
         loss.backward()
         grad_norm = None
-        if args.max_norm is not None:
-            # clip_grad_norm_ 会返回裁剪前的 total norm
-            grad_norm = torch.nn.utils.clip_grad_norm_(
-                            model.parameters(), 
-                            args.max_norm
-                        )   
-        else:
-            # 只计算 norm，不裁剪
-            total_norm = 0.0
-            for p in model.parameters():
-                if p.grad is not None:
-                    param_norm = p.grad.data.norm(2)
-                    total_norm += param_norm.item() ** 2
-            grad_norm = total_norm ** 0.5
-        
-        optimizer.step()
         if (data_iter_step + 1) % args.update_freq == 0:
+            if args.max_norm is not None:
+                # clip_grad_norm_ 会返回裁剪前的 total norm
+                grad_norm = torch.nn.utils.clip_grad_norm_(
+                                model.parameters(), 
+                                args.max_norm
+                            )   
+            else:
+                # 只计算 norm，不裁剪
+                total_norm = 0.0
+                for p in model.parameters():
+                    if p.grad is not None:
+                        param_norm = p.grad.data.norm(2)
+                        total_norm += param_norm.item() ** 2
+                grad_norm = total_norm ** 0.5
+            optimizer.step()
             optimizer.zero_grad()
         
         # DDP 环境下，只在需要时同步
